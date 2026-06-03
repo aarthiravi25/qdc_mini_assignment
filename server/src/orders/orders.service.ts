@@ -46,5 +46,17 @@ export class OrdersService {
     return ORDERS.find((o) => o.id === id);
   }
 
-  // NOTE: You will add more methods here in the implementation tasks.
+  getGarmentStatusSummary(): { [status: string]: number } {
+    const summary: { [status: string]: number } = {};
+
+    // Iterate through all orders and their garments
+    ORDERS.forEach((order) => {
+      order.garments.forEach((garment) => {
+        const status = garment.status;
+        summary[status] = (summary[status] || 0) + 1;
+      });
+    });
+
+    return summary;
+  }
 }

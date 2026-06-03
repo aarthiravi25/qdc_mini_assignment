@@ -14,10 +14,13 @@ export interface Order {
   garments: Garment[];
 }
 
+export type GarmentStatusFilter = 'all' | 'received' | 'in_cleaning' | 'ready' | 'delivered';
+
 export const App: React.FC = () => {
   const [orders, setOrders] = useState<Order[]>([]);
   const [loading, setLoading] = useState<boolean>(false);
   const [error, setError] = useState<string | null>(null);
+  const [selectedStatus, setSelectedStatus] = useState<GarmentStatusFilter>('all');
 
   useEffect(() => {
     const fetchOrders = async () => {
@@ -44,9 +47,30 @@ export const App: React.FC = () => {
     <div style={{ padding: '1rem', fontFamily: 'sans-serif' }}>
       <h1>QDC Mini Dashboard</h1>
       <p>Simple view of active orders and garments.</p>
+      
+      {!loading && !error && (
+        <div style={{ marginBottom: '1rem' }}>
+          <label htmlFor="status-filter" style={{ marginRight: '0.5rem' }}>
+            Filter by Garment Status:
+          </label>
+          <select
+            id="status-filter"
+            value={selectedStatus}
+            onChange={(e) => setSelectedStatus(e.target.value as GarmentStatusFilter)}
+            style={{ padding: '0.5rem', fontSize: '1rem' }}
+          >
+            <option value="all">All Statuses</option>
+            <option value="received">Received</option>
+            <option value="in_cleaning">In Cleaning</option>
+            <option value="ready">Ready for Pickup</option>
+            <option value="delivered">Delivered</option>
+          </select>
+        </div>
+      )}
+
       {loading && <p>Loading orders...</p>}
       {error && <p style={{ color: 'red' }}>Error: {error}</p>}
-      {!loading && !error && <OrdersList orders={orders} />}
+      {!loading && !error && <OrdersList orders={orders} selectedStatus={selectedStatus} />}
     </div>
   );
 };
